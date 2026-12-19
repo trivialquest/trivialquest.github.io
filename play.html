@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trivial Quest – phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#121936;color:#eef1fb;font:18px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 1rem env(safe-area-inset-bottom)}
+h1{font-family:"Palatino Linotype",Palatino,Georgia,serif;color:#f2c14e;font-size:1.8rem;margin:.8rem 0}
+#bar{display:flex;align-items:center;gap:.6rem;padding:.8rem 0;font-weight:600}
+#dot{width:22px;height:22px;border-radius:50%;border:2px solid #f2c14e;flex:none}
+label{display:block;margin:.8rem 0 .3rem;color:#c4cbe6}
+input,select{width:100%;font:inherit;padding:.7rem;border-radius:10px;border:2px solid #56628f;background:#1c2548;color:#fff}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:1rem;margin:.4rem 0;width:100%;cursor:pointer;color:#fff;background:#303b6b;touch-action:manipulation}
+button:active{filter:brightness(1.3)}
+button.go{background:#f2c14e;color:#1c2540;font-size:1.5rem;padding:1.6rem}
+.ages{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.ages button{margin:0;padding:.7rem .2rem;font-size:.9rem;border:2px solid #56628f;background:transparent}
+.ages button.on{background:#f2c14e;color:#1c2540;border-color:#f2c14e}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.grid button{font-size:2.2rem;margin:0}
+.ans button{font-size:2rem;padding:2.2rem 1rem;margin:.5rem 0}
+.err{color:#ff8a8a;font-weight:600}
+#lg{background:none;border:2px solid #56628f;width:auto;padding:.3rem .8rem;margin:0 0 0 auto;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="bar"><span id="dot"></span><span id="nm">Trivial Quest</span><button id="lg"></button></div>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const S={
+en:{join:"Join the game",code:"Game code (on the TV)",name:"Your name",age:"Age group",kid:"Kids (under 12)",teen:"Teens (12–17)",adult:"Adults",team:"Team (optional)",none:"No team",go:"Join",fail:"Could not connect. Check the code and that you are online.",late:"The game has already started. Join the next one.",full:"The game is full.",conn:"Connecting…",
+ lobby:n=>`You are in. ${n} joined so far.`,startTxt:"When everyone has joined, press Start.",start:"Start the game",roll:"Roll the die",dest:"Choose a space number shown on the TV",ans:"Choose your answer",cat:"Choose the category for the final question",wait:w=>w?`Playing now: ${w}`:"Wait for your turn",over:"Game over",again:"Play again",lost:"Connection lost. Reconnecting…"},
+el:{join:"Μπες στο παιχνίδι",code:"Κωδικός παιχνιδιού (στην τηλεόραση)",name:"Το όνομά σου",age:"Ηλικιακή ομάδα",kid:"Παιδιά (κάτω των 12)",teen:"Έφηβοι (12–17)",adult:"Ενήλικες",team:"Ομάδα (προαιρετικό)",none:"Χωρίς ομάδα",go:"Μπες",fail:"Αποτυχία σύνδεσης. Έλεγξε τον κωδικό και το internet.",late:"Το παιχνίδι έχει ήδη ξεκινήσει. Μπες στο επόμενο.",full:"Το παιχνίδι είναι γεμάτο.",conn:"Σύνδεση…",
+ lobby:n=>`Μπήκες. Έχουν μπει ${n} μέχρι τώρα.`,startTxt:"Όταν μπουν όλοι, πάτα Έναρξη.",start:"Έναρξη παιχνιδιού",roll:"Ρίξε το ζάρι",dest:"Διάλεξε τον αριθμό κύκλου από την τηλεόραση",ans:"Διάλεξε την απάντησή σου",cat:"Διάλεξε κατηγορία για την τελική ερώτηση",wait:w=>w?`Παίζει τώρα: ${w}`:"Περίμενε τη σειρά σου",over:"Τέλος παιχνιδιού",again:"Παίξε ξανά",lost:"Χάθηκε η σύνδεση. Επανασύνδεση…"}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang=(navigator.language||'').slice(0,2)==='el'?'el':'en',peer=null,conn=null,st=null,joined=false,timer=null;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const pid=ls.get('tqpid')||(()=>{const v=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('tqpid',v);return v})();
+let prof=JSON.parse(ls.get('tqprof')||'null')||{name:'',age:'adult',team:0};
+let code=(location.hash||'').slice(1).toUpperCase();
+const T=()=>S[lang];
+
+function form(msg){
+  const t=T();
+  $('#app').innerHTML=`<h1>${t.join}</h1>${msg?`<p class="err">${msg}</p>`:''}
+  <label>${t.code}</label><input id="c" value="${esc(code)}" maxlength="4" autocapitalize="characters" autocomplete="off">
+  <label>${t.name}</label><input id="n" value="${esc(prof.name)}" maxlength="14" autocomplete="off">
+  <label>${t.age}</label><div class="ages">${['kid','teen','adult'].map(a=>`<button data-a="${a}" class="${prof.age==a?'on':''}">${t[a]}</button>`).join('')}</div>
+  <label>${t.team}</label><select id="t"><option value="0">${t.none}</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${prof.team==n?' selected':''}>${lang=='el'?'Ομάδα':'Team'} ${n}</option>`).join('')}</select>
+  <button class="go" id="j">${t.go}</button>`;
+  document.querySelectorAll('.ages button').forEach(b=>b.onclick=()=>{prof.age=b.dataset.a;document.querySelectorAll('.ages button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#j').onclick=()=>{
+    code=$('#c').value.trim().toUpperCase();prof.name=$('#n').value.trim();prof.team=+$('#t').value;
+    if(!code||!prof.name)return;
+    ls.set('tqprof',JSON.stringify(prof));connect();
+  };
+}
+function connect(){
+  $('#app').innerHTML=`<p>${T().conn}</p>`;
+  try{peer&&peer.destroy()}catch(e){}
+  clearTimeout(timer);
+  timer=setTimeout(()=>{if(!joined)form(T().fail)},12000);
+  peer=new Peer();
+  peer.on('error',()=>{if(!joined)form(T().fail);else retry()});
+  peer.on('open',()=>{
+    conn=peer.connect('tqv-'+code,{reliable:true});
+    conn.on('open',()=>conn.send({t:'hello',pid,name:prof.name,age:prof.age,team:prof.team}));
+    conn.on('data',onData);
+    conn.on('close',()=>{if(joined)retry()});
+  });
+}
+function retry(){$('#app').insertAdjacentHTML('afterbegin',`<p class="err">${T().lost}</p>`);clearTimeout(timer);timer=setTimeout(connect,2000)}
+function send(m){try{conn&&conn.open&&conn.send(m)}catch(e){}}
+function onData(m){
+  if(m.t==='late')return form(T().late);
+  if(m.t==='full')return form(T().full);
+  if(m.t!=='st')return;
+  const first=!joined;joined=true;clearTimeout(timer);ls.set('tqlast',code);
+  if(m.lang&&m.lang!==lang){lang=m.lang;setLg()}
+  const prev=st&&st.mode;st=m;
+  if(navigator.vibrate&&prev!==m.mode&&['roll','dest','ans','cat'].includes(m.mode))navigator.vibrate(250);
+  render();
+}
+function render(){
+  const t=T(),m=st;
+  $('#dot').style.background=m.col;$('#nm').textContent=m.name;
+  let h='';
+  if(m.mode==='lobby')h=`<p>${t.lobby(m.n)}</p>`+(m.host?`<p>${t.startTxt}</p><button class="go" onclick="send({t:'start'})">${t.start}</button>`:'');
+  else if(m.mode==='roll')h=`<button class="go" id="r">${t.roll}</button>`;
+  else if(m.mode==='dest')h=`<p>${t.dest}</p><div class="grid">${Array.from({length:m.n},(_,i)=>`<button style="background:#f2c14e;color:#1c2540" onclick="tap({t:'dest',n:${i+1}})">${i+1}</button>`).join('')}</div>`;
+  else if(m.mode==='ans')h=`<p>${t.ans}</p><div class="ans">${['A','B','C','D'].map((l,i)=>`<button style="background:${['#d9473f','#2f7fd1','#d9a81e','#33a860'][i]}" onclick="tap({t:'ans',i:${i}})">${l}</button>`).join('')}</div>`;
+  else if(m.mode==='cat')h=`<p>${t.cat}</p>`+m.cats.map((c,k)=>`<button style="background:${c[1]}" onclick="tap({t:'cat',k:${k}})">${esc(c[0])}</button>`).join('');
+  else if(m.mode==='over')h=`<h1>${t.over}</h1>`+(m.host?`<button class="go" onclick="send({t:'again'})">${t.again}</button>`:'');
+  else h=`<p>${t.wait(m.who)}</p>`;
+  $('#app').innerHTML=h;
+  const r=$('#r');if(r)r.onclick=()=>tap({t:'roll'});
+}
+function tap(m){send(m);$('#app').innerHTML=`<p>${T().wait('')}</p>`}   // lock the buttons until the TV answers
+function setLg(){$('#lg').textContent=lang=='en'?'ΕΛ':'EN'}
+$('#lg').onclick=()=>{lang=lang=='en'?'el':'en';setLg();joined?render():form()};
+setLg();
+if(code&&prof.name&&ls.get('tqlast')===code){connect()}else form();
+window.addEventListener('beforeunload',()=>{if(joined)ls.set('tqlast',code)});
+</script>
+</body>
+</html>
