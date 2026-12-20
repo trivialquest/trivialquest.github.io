@@ -15,6 +15,9 @@ Live at https://trivialquest.github.io
 
 Up to 8 tokens can play (a token is a solo player or a team). Team members take turns answering for their team's token. Questions follow the age group of the player who is answering. Teens get both the kids and the adult pool.
 
+## Play on one device, without a TV
+On the start screen, tap **Play on this device**. Add the players (name, age group, optional team) and tap **Start the game**. The one phone, tablet or laptop is the board and the controller: tap **Roll the die**, tap a numbered space on the board (or its number button), tap an answer, and pass the device on. This mode needs no connection after the page has loaded.
+
 ## How the phones connect
 The phones talk to the TV directly (WebRTC through the free PeerJS broker). There is no server of ours, so the TV and the phones need internet access. If a phone drops out, it reconnects on its own and keeps its seat.
 
@@ -39,5 +42,7 @@ The repository is `trivialquest/trivialquest.github.io`. Keep `index.html`, `pla
 3. Ο πρώτος που μπήκε πατά **Έναρξη**.
 4. Ρίχνεις το ζάρι από το κινητό, διαλέγεις τον αριθμό του κύκλου που φαίνεται στην τηλεόραση και απαντάς A–D μέσα σε 30 δευτερόλεπτα.
 5. Μάζεψε και τις έξι πίτες, πήγαινε στο κέντρο και απάντησε σωστά στην τελική ερώτηση, που τη διαλέγει άλλος παίκτης.
+
+Χωρίς τηλεόραση: πάτα «Παίξε σε αυτή τη συσκευή», πρόσθεσε παίκτες και περάστε το κινητό από χέρι σε χέρι.
 
 Μέχρι 8 πιόνια (παίκτες ή ομάδες). Οι ερωτήσεις ακολουθούν την ηλικιακή ομάδα όποιου απαντά.

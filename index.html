@@ -51,6 +51,15 @@ ul#plist{list-style:none;margin:0 0 1rem;padding:0}
 @keyframes pl{to{stroke-width:9;opacity:.45}}
 @media(max-width:800px){#game{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.gobtn{background:#f2c14e;border-color:#f2c14e;color:#1c2540;font-weight:700;font-size:1.2rem;padding:.6rem 1.2rem;margin:.4rem .4rem .4rem 0}
+.gobtn:hover{background:#ffd978}
+.local{margin:1.2rem 0}
+.lrow{display:flex;gap:.4rem;margin:.4rem 0;flex-wrap:wrap}
+.lrow input,.lrow select{font:inherit;padding:.4rem;border-radius:8px;border:2px solid #56628f;background:#1c2548;color:#fff;min-width:0;flex:1 1 7rem}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:.6rem 0}
+.nums button{background:#f2c14e;color:#1c2540;border-color:#f2c14e;font-size:1.5rem;font-weight:700;margin:0;padding:.7rem 0}
+aside .gobtn{border-color:var(--ink)}
+.tile[onclick]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -103,7 +112,7 @@ function board(){
   const at={};P.forEach((p,i)=>(at[p.pos]=at[p.pos]||[]).push(i));
   P.forEach((p,i)=>{const n=N[p.pos],g=at[p.pos],m=g.length,j=g.indexOf(i),a=(j/m)*Math.PI*2-Math.PI/2,o=m>1?9:0,x=n.x+o*Math.cos(a),y=n.y+o*Math.sin(a);
     s+=`<g transform="translate(${x} ${y})"><circle r="${i==cur?10.5:9}" fill="${PC[i]}" stroke="${i==cur?'#f2c14e':'#0a0f22'}" stroke-width="${i==cur?2.5:1.5}"/>${pie(p.w,6.3)}</g>`});
-  if(dst)dst.forEach((id,k)=>{const n=N[id],r=(n.r||46);s+=`<circle class="dest" cx="${n.x}" cy="${n.y}" r="${r+4}"/><circle cx="${n.x}" cy="${n.y}" r="11" fill="#f2c14e" stroke="#0a0f22" stroke-width="2"/><text x="${n.x}" y="${n.y}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#1c2540">${k+1}</text>`});
+  if(dst)dst.forEach((id,k)=>{const n=N[id],r=(n.r||46);s+=`<circle class="dest" cx="${n.x}" cy="${n.y}" r="${r+4}"/><circle cx="${n.x}" cy="${n.y}" r="11" fill="#f2c14e" stroke="#0a0f22" stroke-width="2"/><text x="${n.x}" y="${n.y}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#1c2540">${k+1}</text><circle data-id="${id}" cx="${n.x}" cy="${n.y}" r="${r+10}" fill="transparent" style="cursor:pointer"/>`});
   $('#board').innerHTML=s+'</svg>';
   $('#plist').innerHTML=P.map((p,i)=>`<li class="${i==cur?'on':''}"><svg width="30" height="30" viewBox="-13 -13 26 26"><circle r="12" fill="${PC[i]}" stroke="#0a0f22"/>${pie(p.w,8.5)}</svg><span>${esc(tokName(i))}${p.members.length>1?` <span class="mute">(${p.members.map(m=>m===act(i)&&i==cur?'<b>'+esc(m.name)+'</b>':esc(m.name)).join(', ')})</span>`:''}</span></li>`).join('');
 }
@@ -113,10 +122,10 @@ const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
-en:{intro:"Scan the code and use your phone as the remote. Roll, move, answer, win all six wedges and reach the centre.",scan:"Scan to join",open:"or open",nobody:"Waiting for players…",host:n=>`${n} presses Start on their phone when everyone has joined.`,start:"Start",
+en:{intro:"Scan the code and use your phone as the remote. Roll, move, answer, win all six wedges and reach the centre.",scan:"Scan to join",open:"or open",nobody:"Waiting for players…",host:n=>`${n} presses Start on their phone when everyone has joined.`,start:"Start",local:"Play on this device",localHint:"No TV needed: pass this device around. Each player picks a name, an age group and, if you like, a team.",addP:"Add player",startL:"Start the game",noTeam:"No team",player:n=>`Player ${n}`,rollBtn:"Roll the die",rollL:n=>`${n}: tap Roll the die`,destL:(n,d)=>`${n} rolled ${d}. Tap a numbered space.`,chooseL:n=>`${n}: tap the category for the final question.`,again:"Play again",
  turnOf:n=>`${n}'s turn`,rollHint:n=>`${n}: roll the die on your phone`,destHint:(n,d)=>`${n} rolled ${d}. Pick a numbered space on your phone.`,again:"Roll again!",six:"All six wedges! Head for the centre.",choose:n=>`${n}: choose the category for the final question on your phone.`,final:"Final question",winner:n=>`${n} wins!`,wonTxt:"All six wedges and the final question.",ng:"New game",team:n=>`Team ${n}`,away:n=>`${n} is not connected. Waiting…`,lv:{kid:'Kids',teen:'Teens',adult:'Adults'},conn:"Could not reach the connection service. Check the internet connection and reload.",
  res:{wrong:()=>"Not quite. Next player.",right:()=>"Correct! Roll again.",wedge:c=>`Correct! The ${c} wedge is won. Roll again.`,win:()=>"Correct!",timeout:()=>"Time's up! Next player."}},
-el:{intro:"Σκάναρε τον κωδικό και χρησιμοποίησε το κινητό σου ως χειριστήριο. Ρίξε, κινήσου, απάντησε, κέρδισε και τις έξι πίτες και φτάσε στο κέντρο.",scan:"Σκάναρε για να μπεις",open:"ή άνοιξε",nobody:"Περιμένουμε παίκτες…",host:n=>`Ο/Η ${n} πατά Έναρξη στο κινητό του/της όταν μπουν όλοι.`,start:"Έναρξη",
+el:{intro:"Σκάναρε τον κωδικό και χρησιμοποίησε το κινητό σου ως χειριστήριο. Ρίξε, κινήσου, απάντησε, κέρδισε και τις έξι πίτες και φτάσε στο κέντρο.",scan:"Σκάναρε για να μπεις",open:"ή άνοιξε",nobody:"Περιμένουμε παίκτες…",host:n=>`Ο/Η ${n} πατά Έναρξη στο κινητό του/της όταν μπουν όλοι.`,start:"Έναρξη",local:"Παίξε σε αυτή τη συσκευή",localHint:"Δεν χρειάζεται τηλεόραση: περνάτε τη συσκευή από χέρι σε χέρι. Ο καθένας βάζει όνομα, ηλικιακή ομάδα και, αν θέλει, ομάδα.",addP:"Προσθήκη παίκτη",startL:"Έναρξη παιχνιδιού",noTeam:"Χωρίς ομάδα",player:n=>`Παίκτης ${n}`,rollBtn:"Ρίξε το ζάρι",rollL:n=>`${n}: πάτα «Ρίξε το ζάρι»`,destL:(n,d)=>`Ο/Η ${n} έφερε ${d}. Πάτα έναν αριθμημένο κύκλο.`,chooseL:n=>`${n}: πάτα την κατηγορία για την τελική ερώτηση.`,again:"Παίξε ξανά",
  turnOf:n=>`Σειρά: ${n}`,rollHint:n=>`${n}: ρίξε το ζάρι από το κινητό σου`,destHint:(n,d)=>`Ο/Η ${n} έφερε ${d}. Διάλεξε αριθμημένο κύκλο από το κινητό σου.`,again:"Ξαναρίξε!",six:"Έξι πίτες! Προς το κέντρο.",choose:n=>`${n}: διάλεξε κατηγορία για την τελική ερώτηση από το κινητό σου.`,final:"Τελική ερώτηση",winner:n=>`Νικητής: ${n}!`,wonTxt:"Έξι πίτες και σωστή τελική απάντηση.",ng:"Νέο παιχνίδι",team:n=>`Ομάδα ${n}`,away:n=>`Ο/Η ${n} δεν είναι συνδεδεμένος/η. Περιμένουμε…`,lv:{kid:'Παιδιά',teen:'Έφηβοι',adult:'Ενήλικες'},conn:"Δεν βρέθηκε η υπηρεσία σύνδεσης. Έλεγξε το internet και ξαναφόρτωσε.",
  res:{wrong:()=>"Λάθος. Παίζει ο επόμενος.",right:()=>"Σωστά! Ξαναρίξε.",wedge:c=>`Σωστά! Κερδίστηκε η πίτα «${c}». Ξαναρίξε.`,win:()=>"Σωστά!",timeout:()=>"Τέλος χρόνου! Παίζει ο επόμενος."}}};
 let lang='en',L=0,T=I.en,P=[],cur=0,roster=[],phase='lobby',step='',dst=null,ctx=null,last='–',tmsg=null,out=null,qt=null,decks={},peer=null,code='',view=()=>'';
@@ -132,14 +141,14 @@ const pool=(c,age)=>age==='kid'?QK[c]:age==='teen'?Q[c].concat(QK[c]):Q[c];
 function draw(c,age){const k=c+age,n=pool(c,age).length,d=decks[k]||(decks[k]={d:shuf([...Array(n).keys()]),p:0});if(d.p>=d.d.length){d.d=shuf(d.d);d.p=0}return pool(c,age)[d.d[d.p++]]}
 
 // ---- views ----
-const show=f=>{view=f;$('#stage').innerHTML=f()};
-const turnView=()=>`<p class="mute">${esc(T.turnOf(tokName(cur)))}</p>${tmsg?`<p class="fb">${T[tmsg]}</p>`:''}<div class="row"><div class="die" id="die">${pips(last)}</div><p>${step==='dest'?esc(T.destHint(who(),last)):step==='roll'?esc(T.rollHint(who())):''}</p></div>${P[cur].w.size==6&&step==='roll'?`<p class="fb">${T.six}</p>`:''}${act(cur).conn?'':`<p class="fb">${esc(T.away(act(cur).name))}</p>`}`;
-const chooseView=()=>`<p class="fb">${esc(T.choose(chooser().name))}</p>`+CATS.map(c=>`<div class="tile" style="border-color:${c.c};border-width:4px">${c.n[L]}</div>`).join('');
+const show=f=>{view=f;$('#stage').innerHTML=f();if(local&&innerWidth<800&&phase==='play'){const e=step==='dest'?$('#board'):$('#stage');e.scrollIntoView&&e.scrollIntoView({behavior:'smooth',block:'start'})}};
+const turnView=()=>`<p class="mute">${esc(T.turnOf(tokName(cur)))}</p>${tmsg?`<p class="fb">${T[tmsg]}</p>`:''}<div class="row"><div class="die" id="die">${pips(last)}</div><p>${step==='dest'?esc((local?T.destL:T.destHint)(who(),last)):step==='roll'?esc((local?T.rollL:T.rollHint)(who())):''}</p></div>${local&&step==='roll'?`<button class="gobtn" onclick="localAct({t:'roll'})">${T.rollBtn}</button>`:''}${local&&step==='dest'?`<div class="nums">${dst.map((_,k)=>`<button onclick="localAct({t:'dest',n:${k+1}})">${k+1}</button>`).join('')}</div>`:''}${P[cur].w.size==6&&step==='roll'?`<p class="fb">${T.six}</p>`:''}${act(cur).conn?'':`<p class="fb">${esc(T.away(act(cur).name))}</p>`}`;
+const chooseView=()=>`<p class="fb">${esc((local?T.chooseL:T.choose)(chooser().name))}</p>`+CATS.map((c,k)=>`<div class="tile" style="border-color:${c.c};border-width:4px"${local?` onclick="localAct({t:'cat',k:${k}})"`:''}>${c.n[L]}</div>`).join('');
 const qView=()=>{
   const{c,fin,q,o,sel,kind}=ctx;
   let h=`<div class="cat" style="background:${CATS[c].c}">${CATS[c].n[L]}${fin?' – '+T.final:''}</div><p class="mute">${esc(who())}</p><h2 class="q">${q[L]}</h2>`;
   if(sel==null)h+='<div class="bar"><i></i></div>';
-  h+='<div class="tiles">'+o.map((x,i)=>`<div class="tile${sel==null?'':x===0?' right':i===sel?' wrong':''}"><b>${'ABCD'[i]}</b>${lab(q[2+x])}</div>`).join('')+'</div>';
+  h+='<div class="tiles">'+o.map((x,i)=>`<div class="tile${sel==null?'':x===0?' right':i===sel?' wrong':''}"${local&&sel==null?` onclick="localAct({t:'ans',i:${i}})"`:''}><b>${'ABCD'[i]}</b>${lab(q[2+x])}</div>`).join('')+'</div>';
   if(sel!=null)h+=`<p class="fb">${T.res[kind](CATS[c].n[L])}</p>`;
   return h;
 };
@@ -189,13 +198,13 @@ function pick(i){
 function after(){
   if(out.win){
     phase='over';step='';board();pushState();
-    return show(()=>`<h2>${esc(T.winner(tokName(cur)))}</h2><svg width="140" height="140" viewBox="-13 -13 26 26"><circle r="12" fill="${PC[cur]}" stroke="#f2c14e" stroke-width="1"/>${pie(null,9)}</svg><p>${T.wonTxt}</p>`);
+    return show(()=>`<h2>${esc(T.winner(tokName(cur)))}</h2><svg width="140" height="140" viewBox="-13 -13 26 26"><circle r="12" fill="${PC[cur]}" stroke="#f2c14e" stroke-width="1"/>${pie(null,9)}</svg><p>${T.wonTxt}</p>${local?`<button class="gobtn" onclick="backToLobby()">${T.again}</button>`:''}`);
   }
   if(!out.again){P[cur].turns++;cur=(cur+1)%P.length}
   turn(out.again?'again':null);
 }
 function backToLobby(){
-  clearTimeout(qt);phase='lobby';step='';P=[];
+  clearTimeout(qt);if(local){roster=[];local=false}phase='lobby';step='';P=[];
   $('#game').hidden=true;$('#ng').hidden=true;$('#lobby').hidden=false;renderLobby();pushState();
 }
 
@@ -250,12 +259,18 @@ function openPeer(){
   });
 }
 function renderLobby(fail){
-  const url=new URL('play.html',location.href).href.split('#')[0]+'#'+code;
-  let qr='';
-  try{const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag(6,2)}catch(e){}
-  $('#lobby').innerHTML=`<h1>Trivial Quest</h1><p>${T.intro}</p>`+(fail?`<p class="fb">${T.conn}</p>`:`<div class="join"><div class="qr">${qr}</div><div><p>${T.scan}</p><p class="code">${code}</p><p class="mute">${T.open}<br>${esc(url.replace(/^https?:\/\//,''))}</p></div></div>`)+
+  let join='';
+  if(fail)join=`<p class="fb">${T.conn}</p>`;
+  else if(code){
+    const url=new URL('play.html',location.href).href.split('#')[0]+'#'+code;
+    let qr='';try{const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag(6,2)}catch(e){}
+    join=`<div class="join"><div class="qr">${qr}</div><div><p>${T.scan}</p><p class="code">${code}</p><p class="mute">${T.open}<br>${esc(url.replace(/^https?:\/\//,''))}</p></div></div>`+
     `<ul class="plist">${roster.map(p=>`<li><svg width="26" height="26" viewBox="-13 -13 26 26"><circle r="12" fill="${colOf(p)}" stroke="#0a0f22"/>${pie(null,8)}</svg>${esc(p.name)} <span class="mute">${T.lv[p.age]}${p.team?' · '+T.team(p.team):''}${p.conn?'':' ·  ⚠'}</span></li>`).join('')}</ul>`+
     `<p class="mute">${roster.length?esc(T.host(roster[0].name)):T.nobody}</p>`;
+  }
+  const lf=localOpen?`<p class="mute">${T.localHint}</p>`+localRows.map((r,i)=>`<div class="lrow"><input value="${esc(r.name)}" maxlength="14" placeholder="${esc(T.player(i+1))}" oninput="localRows[${i}].name=this.value"><select onchange="localRows[${i}].age=this.value">${['kid','teen','adult'].map(a=>`<option value="${a}"${r.age==a?' selected':''}>${T.lv[a]}</option>`).join('')}</select><select onchange="localRows[${i}].team=+this.value"><option value="0">${T.noTeam}</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${r.team==n?' selected':''}>${T.team(n)}</option>`).join('')}</select>${localRows.length>1?`<button onclick="localRows.splice(${i},1);renderLobby()">✕</button>`:''}</div>`).join('')+`<button onclick="localRows.push({name:'',age:'adult',team:0});renderLobby()"${localRows.length>=8?' disabled':''}>+ ${T.addP}</button><button class="gobtn" onclick="startLocal()">${T.startL}</button>`:'';
+  const lo=`<div class="local"><button class="gobtn" onclick="localOpen=!localOpen;renderLobby()">${T.local}</button>${lf}</div>`;
+  $('#lobby').innerHTML=`<h1>Trivial Quest</h1><p>${T.intro}</p>`+(innerWidth<800?lo+join:join+lo);
 }
 function setLang(l){
   lang=l;L=l=='el'?1:0;T=I[l];document.documentElement.lang=l;
@@ -267,6 +282,13 @@ function setLang(l){
 $('#lang').onclick=()=>setLang(lang=='en'?'el':'en');
 $('#ng').onclick=backToLobby;
 $('#logo').innerHTML=`<svg width="34" height="34" viewBox="-13 -13 26 26"><circle r="12.4" fill="#0a0f22" stroke="#f2c14e" stroke-width=".8"/>${pie(null,10.5)}<circle r="2.6" fill="#f2c14e"/></svg>`;
+let local=false,localOpen=false,localRows=[{name:'',age:'adult',team:0},{name:'',age:'adult',team:0}];
+function localAct(m){const a=m.t==='cat'?chooser():act(cur);if(a)onData(a.conn,m)}
+function startLocal(){
+  roster=localRows.slice(0,8).map((r,i)=>({pid:'L'+i,name:(r.name.trim()||T.player(i+1)).slice(0,14),age:r.age,team:r.team,conn:{open:true,send(){}},host:i==0}));
+  local=true;startGame();
+}
+$('#board').onclick=e=>{const t=e.target.closest('[data-id]');if(t&&local&&step==='dest')move(t.dataset.id)};
 setLang(lang);openPeer();
 </script>
 </body>
